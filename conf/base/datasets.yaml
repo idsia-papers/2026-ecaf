@@ -1,0 +1,3 @@
+ibm_small_hi:
+  raw_data_path: data/ibm/small_HI/raw/HI-Small_Trans.csv
+  pipeline: extended  # "base" or "extended"

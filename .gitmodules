@@ -1,0 +1,4 @@
+[submodule "external/Multi-GNN"]
+	path = external/Multi-GNN
+	url = https://github.com/IBM/Multi-GNN.git
+	ignore = dirty

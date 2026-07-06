@@ -1,0 +1,57 @@
+xgb:
+  mode: extended                 # "base" | "extended"
+  raw_data_path: data/ibm/small_HI/raw/HI-Small_Trans.csv
+  extended_data_path: data/ibm/small_HI/processed/extended/HI-Small_Trans_extended.csv
+  # All hyperparams below are config-driven — override via CLI or experiments.yaml
+  n_estimators: 300
+  max_depth: 4
+  learning_rate: 0.05
+  subsample: 0.8
+  colsample_bytree: 0.8
+  random_state: 42
+
+multignn:
+  architecture: gin              # gin | gat | pna | rgcn
+  n_epochs: 100
+  batch_size: 8192
+  num_neighs: [100, 100]
+  seed: 42
+  split_strategy: temporal              # ignored by the GNN — it always uses a temporal day-boundary split
+  # Overrides for external/Multi-GNN/model_settings.json (exact same structure)
+  # model_settings:
+  #   gin:
+  #     params:
+  #       lr: 0.003
+  #       n_hidden: 66
+  #       n_mlp_layers: 1
+  #       n_gnn_layers: 2
+  #       w_ce1: 1.0
+  #       w_ce2: 100.0
+  #       loss: ce
+  #       norm_method: z_normalize
+  #       dropout: 0.00983
+  #       final_dropout: 0.10527
+  # Extra features from extended CSV (omit or set to null to use defaults)
+  # node_features: list of {col, type} — col is without from_/to_ prefix
+  #   type: "categorical" (one-hot encoded) or "continuous" (z-normalized)
+  # extra_edge_features: list of additional CSV column names
+  # node_features:
+  #   - col: country
+  #     type: categorical
+  #   - col: mediator
+  #     type: continuous
+  # extra_edge_features:
+  #   - from_country
+  #   - to_country
+  # norm_mode: per_split or training_stats (default: per_split, matches original get_data)
+  # Adaptations — set to true to enable Multi-GIN
+  emlps: false
+  reverse_mp: false
+  ego: false
+  ports: false
+  tds: false
+  # Multi-GNN runtime config
+  save_model: true
+  unique_name: gin_small_hi
+  tqdm: true
+  testing: true                # disables wandb (wandb.init mode="disabled")

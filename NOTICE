@@ -1,0 +1,32 @@
+fairness_ibm
+Copyright 2026 IDSIA
+
+This product includes software developed as part of the research project
+"Causal fairness in anti-money laundering detection" (ECAF'26).
+
+Licensed under the Apache License, Version 2.0 (see the LICENSE file).
+
+-------------------------------------------------------------------------------
+Third-party components
+-------------------------------------------------------------------------------
+
+IBM Multi-GNN
+  Referenced as a git submodule under external/Multi-GNN/. It is NOT
+  redistributed in this repository and retains its own license.
+    Source:  https://github.com/IBM/Multi-GNN
+    License: Apache License 2.0
+    Papers:
+      B. Egressy et al., "Provably Powerful Graph Neural Networks for
+        Directed Multigraphs" (arXiv:2306.11586)
+      E. Altman et al., "Realistic Synthetic Financial Transactions for
+        Anti-Money Laundering Models" (arXiv:2306.16424)
+
+-------------------------------------------------------------------------------
+Dataset
+-------------------------------------------------------------------------------
+
+IBM "Transactions for Anti Money Laundering (AML)" (HI-Small) is obtained from
+Kaggle under its own license and is NOT redistributed in this repository. It is
+downloaded by the user at runtime via the provided download script
+(data/ibm/small_HI/raw/download_data.sh). Please review and comply with the
+dataset's license and terms of use on Kaggle.

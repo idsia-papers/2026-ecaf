@@ -1,0 +1,10 @@
+seed: 42
+dataset_name: ibm_small_hi
+model_name: multignn
+timestamp: ${timestamp:}
+output_dir: runs/${model_name}/${timestamp}
+model: ${resolve_model:${model_name}}
+dataset: ${resolve_dataset:${dataset_name}}
+
+# Counterfactual analysis config has moved to conf/base/counterfactual.yaml.
+# Run: cf_analysis --model-results-dir runs/<model>/<timestamp>/<experiment>

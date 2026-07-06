@@ -1,0 +1,48 @@
+# macOS
+*.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info
+
+# Virtual environments
+.venv*/
+venv/
+
+# Editor / local tooling config
+.vscode/**
+pyrightconfig.json
+
+# Secrets / credentials (dataset & API keys are never committed)
+*.env
+.env
+
+# Local dataset (downloaded via download_data.sh, never committed)
+data/**/*.csv
+data/**/*.txt
+
+# Model artifacts (defense-in-depth for the code-only policy)
+*.joblib
+*.pt
+*.pth
+*.ckpt
+*.pkl
+*.npy
+*.npz
+*.parquet
+*.h5
+*.hdf5
+
+# Run outputs / logs / results
+runs/**
+results*/
+*.log
+*.out
+
+# Local config overrides
+conf/local/
+
+# Internal notes & docs
+docs/**
+!docs/.gitkeep

@@ -1,0 +1,104 @@
+# =============================================================================
+# Counterfactual Fairness Analysis Configuration
+# =============================================================================
+#
+# This file configures the SCM-based counterfactual fairness analysis pipeline.
+#
+# Usage:
+#   cf_analysis --model-results-dir runs/xgb/20260319T172548/xgb_extended_temporal
+#   cf_analysis --model-results-dir runs/multignn/20260319T222930/pna_extended
+#   cf_analysis --model-results-dir runs/xgb/... --cf-config conf/local/counterfactual.yaml
+#   cf_analysis --model-results-dir runs/xgb/... ref_country.from_country=Switzerland
+#
+# The pipeline answers: "Would the model's prediction change if this transaction
+# had originated from the reference country instead of its actual country?"
+#
+# Override this file per-user by creating conf/local/counterfactual.yaml
+# (git-ignored). Local overrides are deep-merged on top of this base config.
+
+# ---------------------------------------------------------------------------
+# GNN perturbation mode (only applies when model is GNN, ignored for XGB)
+# ---------------------------------------------------------------------------
+# Controls how counterfactual features are injected into the graph for
+# GNN re-scoring:
+#
+#   "full_graph"    - Perturb ALL nodes/edges globally before inference
+#                     (default). Fast, but neighbors carry CF features
+#                     during message-passing, causing interference
+#                     (violates SUTVA).
+#
+#   "ego_isolation" - Sample neighborhoods from the FACTUAL graph, then
+#                     swap CF features only for seed-edge endpoints in
+#                     each batch. Uses batch_size=1 for exact per-edge
+#                     isolation (slower). Eliminates graph interference;
+#                     reference-group self-flip rate → ~0%.
+perturbation_mode: "full_graph"
+
+# ---------------------------------------------------------------------------
+# Reference group (counterfactual baseline)
+# ---------------------------------------------------------------------------
+# The "privileged" group whose attributes define the counterfactual world.
+# All transactions are hypothetically reassigned to this group, and the model
+# is re-scored to detect prediction changes (flip rates).
+#
+# Each key must match a protected attribute column (A_COLS) from
+# fit_mediator_model.py. Currently active: from_country (single-sided).
+#
+# Valid country names (must match bank-name patterns in preprocessing):
+#   United States, Saudi Arabia, Switzerland, Germany, United Kingdom,
+#   China, Japan, Russia, France, India, Brazil, Canada, Australia, Mexico,
+#   Crypto, Unknown
+ref_country:
+  from_country: "United States"
+  # to_country: "United States"
+
+# ---------------------------------------------------------------------------
+# Target groups
+# ---------------------------------------------------------------------------
+# Each entry defines a demographic group whose fairness effects (TE, SE/NDE,
+# LE/NIE) are computed relative to the reference group above.
+#
+# Two modes are supported:
+#
+# 1. Explicit list (default) — specify each group manually:
+#      target_groups:
+#        - name: "Saudi_Sending"
+#          from_country: "Saudi Arabia"
+#        - name: "SwissSwiss"
+#          from_country: "Switzerland"
+#          to_country: "Switzerland"
+#
+#    Required fields per entry:
+#      name          Short identifier used in output filenames and metrics CSV.
+#      from_country  Country for the sending side of the transaction.
+#      to_country    (optional) Country for the receiving side.
+#
+# 2. Auto-discovery — process all groups with transaction count >= threshold:
+#      target_groups: "auto"                  # default min_count = 30,000
+#      target_groups:                         # custom threshold:
+#        mode: "auto"
+#        min_count: 50000
+#
+#    Groups are derived from group_flip (compute_flip_rates output, column "n").
+#    The reference group is automatically excluded.
+#    Group names are generated as: <COUNTRY_ABBREV>_Sending.
+# By default, auto-discover groups and filter out countries with fewer than
+# 30,000 transactions.
+target_groups: "auto"
+
+# ---------------------------------------------------------------------------
+# Mediator model
+# ---------------------------------------------------------------------------
+# Path to a pre-fitted mediator model (.joblib). If null, a new mediator is
+# fitted from scratch and saved in the output directory.
+# Set this to reuse a mediator across multiple cf_analysis runs, e.g.:
+#   mediator_model_path: runs/xgb/.../counterfactual/US/model_M_random_forest.joblib
+mediator_model_path: null
+
+# ---------------------------------------------------------------------------
+# Output directory (optional)
+# ---------------------------------------------------------------------------
+# Where counterfactual results are written. When null, defaults to
+# {model-results-dir}/counterfactual/{ref_name}/ (e.g., .../counterfactual/US/).
+# Results live alongside the model they analyze.
+output_dir: null

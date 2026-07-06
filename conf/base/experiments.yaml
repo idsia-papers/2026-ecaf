@@ -1,0 +1,67 @@
+# Named experiment grid for the AML GNN sweep.
+#
+# Run all:   python -m fairness_detection.pipelines.experiments
+# Run some:  python -m fairness_detection.pipelines.experiments --names base extended
+
+defaults:
+  dataset_name: ibm_small_hi
+  model_name: multignn
+  seed: 42
+
+experiments:
+  - name: base
+    overrides:
+      dataset.pipeline: base
+      model.node_features: null
+      model.unique_name: gin_small_hi_base
+
+  - name: extended
+    overrides:
+      model.node_features:
+        - col: country
+          type: categorical
+        - col: mediator
+          type: continuous
+      model.unique_name: gin_small_hi_extended
+
+  - name: pna_base
+    overrides:
+      dataset.pipeline: base
+      model.architecture: pna
+      model.node_features: null
+      model.unique_name: pna_small_hi_base
+
+  - name: pna_extended
+    overrides:
+      model.architecture: pna
+      model.node_features:
+        - col: country
+          type: categorical
+        - col: mediator
+          type: continuous
+      model.unique_name: pna_small_hi_extended
+
+  - name: xgb_base
+    overrides:
+      dataset.pipeline: base
+      model_name: xgb
+      model.mode: base
+
+  - name: xgb_extended
+    overrides:
+      model_name: xgb
+      model.mode: extended
+
+  - name: xgb_base_temporal
+    overrides:
+      dataset.pipeline: base
+      model_name: xgb
+      model.mode: base
+      model.split_strategy: temporal
+
+  - name: xgb_extended_temporal
+    overrides:
+      dataset.pipeline: extended
+      model_name: xgb
+      model.mode: extended
+      model.split_strategy: temporal
